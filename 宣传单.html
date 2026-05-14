@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>双面单张设计大师 | 新增正反面备注 | 强制锁定 | 行业轮换20组</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f2ec;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 32px 28px;
+            color: #1c2c26;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* 顶部正反面内容区 (扩展) */
+        .top-card {
+            background: linear-gradient(135deg, #1e2f2c, #2e4a3f);
+            border-radius: 44px;
+            padding: 28px 32px;
+            margin-bottom: 32px;
+            color: #fff8ec;
+            box-shadow: 0 18px 30px -12px rgba(0,0,0,0.25);
+        }
+        .top-card h3 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            letter-spacing: -0.2px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-field label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.85;
+        }
+        .input-field input, .input-field textarea {
+            background: rgba(255,255,240,0.12);
+            border: 1px solid rgba(255,235,190,0.5);
+            border-radius: 28px;
+            padding: 10px 16px;
+            color: #fff8ec;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .input-field textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .input-field input:focus, .input-field textarea:focus {
+            outline: none;
+            border-color: #e6b422;
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* 双栏布局 */
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+        .control-panel {
+            flex: 1.2;
+            min-width: 300px;
+            background: rgba(255, 255, 245, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 40px;
+            padding: 26px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .preview-panel {
+            flex: 2.2;
+            min-width: 440px;
+            background: rgba(255, 255, 245, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 40px;
+            padding: 26px;
+        }
+
+        .section {
+            margin-bottom: 28px;
+            border-bottom: 1px solid #e2d8c4;
+            padding-bottom: 18px;
+        }
+        .section-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            color: #3a5a3a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .choice-btn {
+            background: #f0ece2;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #2d3e2b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .choice-btn.active {
+            background: #e6b422;
+            color: #1f2a1b;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .locked-badge {
+            font-size: 0.6rem;
+            background: #e6b42230;
+            padding: 2px 8px;
+            border-radius: 30px;
+            margin-left: 8px;
+        }
+        .generate-btn {
+            background: #e6b422;
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .generate-btn:hover {
+            background: #f5c542;
+            transform: translateY(-2px);
+        }
+
+        /* 双面平铺设计稿 */
+        .double-spread-mock {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0;
+            background: #e5dfd0;
+            border-radius: 28px;
+            padding: 20px;
+            margin: 20px 0 24px;
+        }
+        .design-front, .design-back {
+            flex: 1;
+            min-width: 220px;
+            aspect-ratio: 3 / 4;
+            background: #fffcf5;
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .design-front {
+            border-right: 1px solid #cdc0a6;
+        }
+        .mock-main-title {
+            font-weight: 800;
+            font-size: 1.5rem;
+            line-height: 1.25;
+        }
+        .mock-sub {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+        .mock-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 12px 0;
+        }
+        .remark-note {
+            font-size: 0.65rem;
+            background: #f3efdd;
+            padding: 6px 8px;
+            border-radius: 12px;
+            margin-top: 8px;
+            color: #5a4a2e;
+        }
+
+        /* 提示词卡片 */
+        .prompt-card {
+            background: #1e2a1f;
+            border-radius: 28px;
+            padding: 18px 22px;
+            color: #fef3df;
+            margin-top: 20px;
+        }
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .copy-btn {
+            background: #e6b422;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: 0.1s;
+        }
+        .copy-btn:active {
+            transform: scale(0.97);
+        }
+        .prompt-text-display {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.72rem;
+            line-height: 1.5;
+            background: #2e3c2a;
+            padding: 16px;
+            border-radius: 20px;
+            white-space: pre-wrap;
+        }
+
+        /* 裂变区域 */
+        .fission-area {
+            margin-top: 36px;
+            background: #ece6db9e;
+            border-radius: 36px;
+            padding: 20px;
+        }
+        .fission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .fission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            max-height: 680px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .fission-item {
+            background: #fffffff2;
+            border-radius: 28px;
+            padding: 18px;
+            border: 1px solid #e1d2bb;
+        }
+        .fission-item h4 {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #e2cfaa;
+            padding-bottom: 6px;
+        }
+        .fission-prompt {
+            font-family: monospace;
+            font-size: 0.65rem;
+            background: #faf7ef;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 12px 0;
+            color: #2b3824;
+            white-space: pre-wrap;
+        }
+        .copy-mini-fission {
+            background: #e6b422;
+            border: none;
+            border-radius: 40px;
+            padding: 4px 16px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .toast-message {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e2f2c;
+            color: #ffefcf;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            font-weight: 500;
+        }
+        @media (max-width: 860px) {
+            body { padding: 16px; }
+            .double-spread-mock { flex-direction: column; }
+            .design-front { border-right: none; border-bottom: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 顶部：正反面内容配置区（增加正面/反面备注） -->
+    <div class="top-card">
+        <h3>📋 正反面内容配置 (可自由编辑)</h3>
+        <div class="form-grid">
+            <div class="input-field"><label>🏷️ 主标题</label><input type="text" id="mainTitle" value="山雨集·东方茶叙" placeholder="例：山雨集·东方茶叙"></div>
+            <div class="input-field"><label>📢 副标题</label><input type="text" id="subTitle" value="手作限定 春涧疗愈" placeholder="例：手作限定 春涧疗愈"></div>
+            <div class="input-field"><label>✨ 核心卖点</label><input type="text" id="coreSell" value="有机原叶 · 非遗手作" placeholder="核心卖点/利益点"></div>
+            <div class="input-field"><label>💰 优惠/利益点</label><input type="text" id="offerText" value="满30减8 赠茶席体验" placeholder="超级优惠"></div>
+            <div class="input-field"><label>📱 二维码/联系方式</label><input type="text" id="contactText" value="📱 扫码预约 茶空间" placeholder="电话/二维码"></div>
+            <div class="input-field"><label>📄 反面补充(产品/信任)</label><input type="text" id="backDetail" value="云雾龙井冷萃 · 桂花祁红拿铁 · 茉莉银针雪克 | 满减券 到店茶席" placeholder="反面详情"></div>
+            <!-- 新增：正面文字信息 + 反面信息备注 -->
+            <div class="input-field full-width"><label>📝 正面文字信息 (额外说明/备注)</label><textarea id="frontRemark" rows="2" placeholder="可输入正面补充说明，例如：限时活动、品牌故事标语等"></textarea></div>
+            <div class="input-field full-width"><label>📝 反面信息备注 (补充信任/说明)</label><textarea id="backRemark" rows="2" placeholder="可输入反面额外备注，例如：售后保障、企业资质、温馨提示等"></textarea></div>
+        </div>
+    </div>
+
+    <div class="two-columns">
+        <!-- 左侧控制栏 -->
+        <div class="control-panel">
+            <div class="section"><div class="section-title">🏭 行业分类 <span class="locked-badge">🔒 裂变时轮换</span></div><div class="button-group" id="industryGroup"></div></div>
+            <div class="section"><div class="section-title">✨ 视觉风格 <span class="locked-badge">🔒 强制锁定</span></div><div class="button-group" id="styleGroup"></div></div>
+            <div class="section"><div class="section-title">📄 材质系统 <span class="locked-badge">🔒 强制锁定</span></div><div class="button-group" id="materialGroup"></div></div>
+            <div class="section"><div class="section-title">🎨 颜色系统 <span class="locked-badge">🔒 强制锁定</span></div><div class="button-group" id="colorGroup"></div></div>
+            <div class="section"><div class="section-title">📐 单页版式 <span class="locked-badge">🔒 强制锁定</span></div><div class="button-group" id="layoutGroup"></div></div>
+            <div class="section"><div class="section-title">📏 单页尺寸系统 <span class="locked-badge">🔒 强制锁定</span></div><div class="button-group" id="sizeGroup"></div></div>
+            <button class="generate-btn" id="generate20Btn">✨ 生成20组裂变提示词 (仅行业轮换) ✨</button>
+            <div style="font-size:0.65rem; text-align:center; margin-top:14px;">★ 所有选项(除行业外)均已锁定，裂变时仅变换行业，其他参数保持不变 ★</div>
+        </div>
+
+        <!-- 右侧预览区 -->
+        <div class="preview-panel">
+            <!-- 左右平铺设计稿（含备注展示） -->
+            <div class="double-spread-mock">
+                <div class="design-front" id="frontMock">
+                    <div>
+                        <div class="mock-main-title" id="mockMain">山雨集·东方茶叙</div>
+                        <div class="mock-sub" id="mockSub">手作限定 春涧疗愈</div>
+                        <div class="mock-price" id="mockOffer">满30减8 赠茶席体验</div>
+                        <div id="mockCore">🌟 有机原叶 · 非遗手作</div>
+                        <div id="mockFrontRemark" class="remark-note" style="margin-top:10px;">📌 正面备注：暂无</div>
+                    </div>
+                    <div>
+                        <div style="background:#e9e1d2; width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">📱码</div>
+                        <div id="mockContact">📱 扫码预约 茶空间</div>
+                    </div>
+                </div>
+                <div class="design-back" id="backMock">
+                    <div>
+                        <div style="font-weight:700;">📌 产品&信任背书</div>
+                        <div style="font-size:0.7rem; margin-top:10px;" id="mockBackDetail">云雾龙井冷萃 · 桂花祁红拿铁 · 茉莉银针雪克 | 满减券 到店茶席</div>
+                        <div id="mockBackRemark" class="remark-note" style="margin-top:10px;">📌 反面备注：暂无</div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.65rem;">⭐ 山雨集 · 匠心茶人认证</div>
+                        <div>📍 门店导航 ｜ 预约二维码</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 当前提示词 + 复制 -->
+            <div class="prompt-card">
+                <div class="prompt-header"><span>🎯 当前参数生成提示词 (正面+反面)</span><button class="copy-btn" id="copyCurrentBtn">📋 复制当前提示词</button></div>
+                <div class="prompt-text-display" id="currentPromptArea">初始化中...</div>
+            </div>
+
+            <!-- 20组裂变结果区域 -->
+            <div id="fissionContainer" style="display: none;" class="fission-area">
+                <div class="fission-header"><span style="font-weight:800;">📦 20组裂变提示词 (仅行业不同，其他全锁定)</span><button id="toggleFissionBtn" style="background:#d9ceb6; border:none; border-radius:40px; padding:4px 16px;">收起</button></div>
+                <div id="fissionGrid" class="fission-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="toastMsg" class="toast-message">✅ 复制成功</div>
+
+<script>
+    // ---------- 全局常量库 ----------
+    const INDUSTRIES = ["火锅","烧烤","奶茶","咖啡","日料","烘焙","酒吧","自助餐","美容院","轻医美","皮肤管理","抗衰","AI课程","留学","考研","楼盘","牙科","中医","企业SaaS","纹绣","SPA"];
+    const STYLES = ["国潮风","极简风","高级轻奢","赛博朋克","INS风","日式","韩系","美式复古","潮流街头","酸性设计","新中式","禅意","玻璃拟态","金属风","霓虹灯风","科技未来风","孟菲斯","3D风","插画风","粘土风"];
+    const MATERIALS = ["铜版纸","哑粉纸","珠光纸","压纹纸","烫金特种纸","镭射材质","亚克力质感","牛皮纸","触感纸","艺术纸","局部UV","烫银"];
+    const COLORS = ["红黄(食欲)","黑金(高端)","米白奶油(美业)","香槟金(轻奢)","蓝白(医疗)","深蓝科技","科技紫(AI)","赛博青(霓虹)","墨绿(新中式)"];
+    const LAYOUTS = ["中轴对称","左右分栏","上下结构","卡片式","杂志式","网格系统","大图视觉型"];
+    const SIZES = ["A4","A5","A3","三折页","四折页","长图页","DM单","菜单尺寸","招商折页","双面宣传页"];
+
+    // 当前选中的值 (默认)
+    let currentIndustry = "奶茶";
+    let currentStyle = "国潮风";
+    let currentMaterial = "铜版纸";
+    let currentColor = "黑金(高端)";
+    let currentLayout = "中轴对称";
+    let currentSize = "A4";
+
+    // DOM 元素
+    const mainTitleInput = document.getElementById("mainTitle");
+    const subTitleInput = document.getElementById("subTitle");
+    const coreSellInput = document.getElementById("coreSell");
+    const offerInput = document.getElementById("offerText");
+    const contactInput = document.getElementById("contactText");
+    const backDetailInput = document.getElementById("backDetail");
+    const frontRemarkInput = document.getElementById("frontRemark");
+    const backRemarkInput = document.getElementById("backRemark");
+
+    // 预览元素
+    const mockMain = document.getElementById("mockMain");
+    const mockSub = document.getElementById("mockSub");
+    const mockOffer = document.getElementById("mockOffer");
+    const mockCore = document.getElementById("mockCore");
+    const mockContact = document.getElementById("mockContact");
+    const mockBackDetail = document.getElementById("mockBackDetail");
+    const mockFrontRemark = document.getElementById("mockFrontRemark");
+    const mockBackRemark = document.getElementById("mockBackRemark");
+    const currentPromptArea = document.getElementById("currentPromptArea");
+
+    // 获取当前用户输入的内容（含备注）
+    function getUserContent() {
+        return {
+            main: mainTitleInput.value.trim() || "山雨集·东方茶叙",
+            sub: subTitleInput.value.trim() || "手作限定 春涧疗愈",
+            core: coreSellInput.value.trim() || "有机原叶 · 非遗手作",
+            offer: offerInput.value.trim() || "满30减8 赠茶席体验",
+            contact: contactInput.value.trim() || "📱 扫码预约 茶空间",
+            back: backDetailInput.value.trim() || "云雾龙井冷萃 · 桂花祁红拿铁 · 茉莉银针雪克 | 满减券 到店茶席",
+            frontRemark: frontRemarkInput.value.trim() || "",
+            backRemark: backRemarkInput.value.trim() || ""
+        };
+    }
+
+    // 构建完整提示词 (包含备注)
+    function buildPrompt(industry, style, material, color, layout, size, content) {
+        let remarkSection = "";
+        if (content.frontRemark) remarkSection += `正面额外信息备注：“${content.frontRemark}”。`;
+        if (content.backRemark) remarkSection += `反面额外信息备注：“${content.backRemark}”。`;
+        if (remarkSection) remarkSection = " " + remarkSection;
+        return `【双面宣传单张设计】严格执行左右平铺布局，左边正面右边反面。纯色背景（依据配色：${color}）衬托，无任何透视、折叠、阴影、纸张厚度。正面主标题：“${content.main}”，副标题：“${content.sub}”，超级利益点/优惠：“${content.offer}”，核心卖点：“${content.core}”，联系方式与二维码：“${content.contact}”。反面内容：产品/服务介绍“${content.back}”，信任信息及转化动作二维码。${remarkSection}整体风格：${style}，行业属性：${industry}，印刷材质：${material}，主色调：${color}，版式结构：${layout}，成品尺寸：${size}。要求高分辨率印刷品质，正面大图视觉搭配食欲感/高级感/信任感，反面网格或卡片模块展示细节。绝对平面设计，仿扫描仪直出效果。`;
+    }
+
+    // 更新右侧预览UI (包含备注显示)
+    function updatePreviewAndPrompt() {
+        const content = getUserContent();
+        mockMain.innerText = content.main;
+        mockSub.innerText = content.sub;
+        mockOffer.innerText = content.offer;
+        mockCore.innerText = `🌟 ${content.core}`;
+        mockContact.innerText = content.contact;
+        mockBackDetail.innerText = content.back;
+        mockFrontRemark.innerText = content.frontRemark ? `📌 正面备注：${content.frontRemark}` : "📌 正面备注：暂无";
+        mockBackRemark.innerText = content.backRemark ? `📌 反面备注：${content.backRemark}` : "📌 反面备注：暂无";
+
+        const prompt = buildPrompt(currentIndustry, currentStyle, currentMaterial, currentColor, currentLayout, currentSize, content);
+        currentPromptArea.innerText = prompt;
+    }
+
+    // 裂变生成：仅行业轮换，其他全部锁定，同时保留备注内容
+    function generate20VariantsOnlyIndustryChanges() {
+        const content = getUserContent();
+        const fixedStyle = currentStyle;
+        const fixedMaterial = currentMaterial;
+        const fixedColor = currentColor;
+        const fixedLayout = currentLayout;
+        const fixedSize = currentSize;
+        
+        let currentIdx = INDUSTRIES.indexOf(currentIndustry);
+        if (currentIdx === -1) currentIdx = 0;
+        const variants = [];
+        const usedIndustries = new Set();
+        
+        let idx = 0;
+        while (variants.length < 20) {
+            let industry = INDUSTRIES[(currentIdx + idx) % INDUSTRIES.length];
+            if (!usedIndustries.has(industry) || INDUSTRIES.length < 20) {
+                if (!usedIndustries.has(industry)) usedIndustries.add(industry);
+                let remarkSection = "";
+                if (content.frontRemark) remarkSection += `正面备注：“${content.frontRemark}”。`;
+                if (content.backRemark) remarkSection += `反面备注：“${content.backRemark}”。`;
+                if (remarkSection) remarkSection = " " + remarkSection;
+                const promptText = `【双面宣传单张｜裂变组合${variants.length+1}·行业：${industry}】左右平铺设计，左边正面右边反面，纯色背景无透视。正面主标题：“${content.main}”，副标题：“${content.sub}”，优惠/利益点：“${content.offer}”，核心卖点：“${content.core}”，联系方式：“${content.contact}”。反面补充：“${content.back}”。${remarkSection}风格：【${fixedStyle}】(锁定)，材质：【${fixedMaterial}】(锁定)，色调：【${fixedColor}】(锁定)，版式：【${fixedLayout}】(锁定)，尺寸：【${fixedSize}】(锁定)，行业：${industry}。严格平面，无3D/折叠效果。`;
+                variants.push({
+                    id: variants.length + 1,
+                    industry: industry,
+                    prompt: promptText
+                });
+            }
+            idx++;
+            if (idx > 100) break;
+        }
+        while(variants.length < 20) {
+            variants.push({...variants[0], id: variants.length+1, prompt: variants[0].prompt + " (额外变体)"});
+        }
+        return variants;
+    }
+
+    // 渲染裂变卡片
+    let currentVariants = [];
+    function renderFissionVariants(variants) {
+        const container = document.getElementById("fissionContainer");
+        const grid = document.getElementById("fissionGrid");
+        grid.innerHTML = "";
+        variants.forEach(v => {
+            const card = document.createElement("div");
+            card.className = "fission-item";
+            card.innerHTML = `
+                <h4>组合 ${v.id} <span style="background:#ede3cf; padding:2px 12px; border-radius:40px; font-size:0.6rem;">行业：${v.industry}</span></h4>
+                <div class="fission-prompt" id="fisPrompt_${v.id}">${escapeHtml(v.prompt)}</div>
+                <div style="display:flex; justify-content:flex-end;"><button class="copy-mini-fission" data-prompt="${escapeAttr(v.prompt)}">📋 复制本组提示词</button></div>
+            `;
+            grid.appendChild(card);
+        });
+        document.querySelectorAll(".copy-mini-fission").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const raw = btn.getAttribute("data-prompt");
+                if (raw) copyToClipboard(raw);
+            });
+        });
+        container.style.display = "block";
+    }
+
+    // 复制功能
+    function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast("✅ 复制成功")).catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+    function fallbackCopy(text) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showToast("✅ 复制成功");
+    }
+    function showToast(msg) {
+        const toast = document.getElementById("toastMsg");
+        toast.innerText = msg;
+        toast.style.opacity = "1";
+        setTimeout(() => { toast.style.opacity = "0"; }, 1800);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    function escapeAttr(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // 生成20组按钮事件
+    document.getElementById("generate20Btn").addEventListener("click", () => {
+        currentVariants = generate20VariantsOnlyIndustryChanges();
+        renderFissionVariants(currentVariants);
+        showToast("✨ 已生成20组裂变 (仅行业轮换，备注内容已包含)");
+        document.getElementById("fissionContainer").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // 复制当前提示词
+    document.getElementById("copyCurrentBtn").addEventListener("click", () => {
+        const text = currentPromptArea.innerText;
+        copyToClipboard(text);
+    });
+
+    // 收起/展开裂变区
+    let fissionVisible = true;
+    const toggleBtn = document.getElementById("toggleFissionBtn");
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+            const container = document.getElementById("fissionContainer");
+            if (fissionVisible) {
+                container.style.display = "none";
+                toggleBtn.innerText = "展开";
+            } else {
+                container.style.display = "block";
+                toggleBtn.innerText = "收起";
+            }
+            fissionVisible = !fissionVisible;
+        });
+    }
+
+    // 构建按钮组
+    function buildButtonGroup(containerId, items, currentVal, onChange) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        items.forEach(item => {
+            const btn = document.createElement("button");
+            btn.className = `choice-btn ${item === currentVal ? 'active' : ''}`;
+            btn.innerText = item;
+            btn.addEventListener("click", () => {
+                onChange(item);
+                document.querySelectorAll(`#${containerId} .choice-btn`).forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                updatePreviewAndPrompt();
+            });
+            container.appendChild(btn);
+        });
+    }
+
+    function initSelectors() {
+        buildButtonGroup("industryGroup", INDUSTRIES, currentIndustry, (val) => { currentIndustry = val; });
+        buildButtonGroup("styleGroup", STYLES, currentStyle, (val) => { currentStyle = val; });
+        buildButtonGroup("materialGroup", MATERIALS, currentMaterial, (val) => { currentMaterial = val; });
+        buildButtonGroup("colorGroup", COLORS, currentColor, (val) => { currentColor = val; });
+        buildButtonGroup("layoutGroup", LAYOUTS, currentLayout, (val) => { currentLayout = val; });
+        buildButtonGroup("sizeGroup", SIZES, currentSize, (val) => { currentSize = val; });
+    }
+
+    // 监听所有输入框变化（包括备注）
+    function bindInputEvents() {
+        const inputs = [mainTitleInput, subTitleInput, coreSellInput, offerInput, contactInput, backDetailInput, frontRemarkInput, backRemarkInput];
+        inputs.forEach(inp => inp.addEventListener("input", () => updatePreviewAndPrompt()));
+    }
+
+    initSelectors();
+    bindInputEvents();
+    updatePreviewAndPrompt();
+
+    document.getElementById("fissionContainer").style.display = "none";
+</script>
+</body>
+</html>
